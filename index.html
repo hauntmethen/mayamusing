@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maya Musing</title>
+<meta name="description" content="Maya Musing writes and talks about pop culture, the internet, and what they say about us.">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/star-32.png">
+<link rel="icon" type="image/png" sizes="512x512" href="assets/star-512.png">
+<link rel="apple-touch-icon" href="assets/star-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  @font-face { font-family: "Lavonia"; src: url("assets/EDLavonia-Regular.otf") format("opentype"), url("assets/EDLavonia-Regular.ttf") format("truetype"); font-display: swap; }
+
+  :root {
+    --pink: #f26bb5;
+    --pink-soft: #ffd6ec;
+    --purple: #6a4cff;
+    --lime: #c2ff6e;
+    --ink: #111;
+    --narrow: "Arial Narrow", "Roboto Condensed", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #fff; color: var(--ink); }
+  body { min-height: 100vh; display: grid; grid-template-rows: 1fr auto; place-items: center; overflow-x: hidden; padding-inline: 16px; }
+
+  /* ---------- rolling text banner across the top ---------- */
+  .bandeau {
+    --bandeau-h: 46px;
+    justify-self: stretch; margin-inline: -16px; height: var(--bandeau-h);
+    display: flex; align-items: center; overflow: hidden; white-space: nowrap;
+    font-family: var(--narrow); font-size: 18px; letter-spacing: .02em; color: var(--ink);
+  }
+  .bandeau-track { display: flex; flex: none; animation: bandeau 40s linear infinite; }
+  .bandeau-track span { padding-right: 4.5em; }
+  .bandeau:hover .bandeau-track { animation-play-state: paused; }
+  @keyframes bandeau { to { transform: translateX(-50%); } }
+
+  /* ---------- the scrapbook "stage" (mockup is 1440 x 810) ---------- */
+  .stage {
+    position: relative;
+    width: min(100%, 1440px, calc((100vh - 46px) * 16 / 9));
+    aspect-ratio: 16 / 9;
+    container-type: inline-size;
+  }
+  .item { position: absolute; display: block; cursor: pointer; background: none; border: 0; padding: 0; color: var(--ink); text-decoration: none; }
+  .item img { display: block; width: 100%; height: auto; pointer-events: none;
+    transition: transform .35s cubic-bezier(.34,1.56,.64,1); }
+  .item:hover img, .item:focus-visible img { transform: scale(1.06) rotate(-2deg); }
+  .item:focus-visible { outline: 2px dashed var(--purple); outline-offset: 6px; }
+
+  /* little typewriter label, like on prasjain.com */
+  .label {
+    position: absolute; white-space: nowrap; pointer-events: none;
+    font-family: var(--narrow); font-size: max(15px, 1.4cqw); color: var(--ink);
+    opacity: 0; transform: translateY(6px); transition: opacity .25s, transform .25s;
+  }
+  .item:hover .label, .item:focus-visible .label { opacity: 1; transform: none; }
+
+  .logo   { left: 1.8%;  top: 7.1%;  width: 13%; }  /* vertically centred with the song cover */
+  .logo:hover img { transform: rotate(-4deg) scale(1.05); }
+  .logo .label { left: 100%; top: 40%; }
+
+  .song   { left: 88.4%; top: 6.1%;  width: 8.4%; }
+  .song img { border-radius: 2px; }
+  .song:hover img, .song:focus-visible img { transform: none; }
+  /* play / pause button that appears over the cover on hover */
+  .play {
+    position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none;
+    opacity: 0; transition: opacity .2s;
+  }
+  .play span {
+    width: 38%; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center;
+    background: rgba(255,255,255,.85); backdrop-filter: blur(4px);
+  }
+  .play svg { width: 42%; fill: var(--ink); }
+  .play .pause { display: none; }
+  .song.playing .play .tri { display: none; }
+  .song.playing .play .pause { display: block; }
+  .song:hover .play, .song:focus-visible .play { opacity: 1; }
+  .eq { position: absolute; left: -2.2cqw; bottom: 4px; display: flex; gap: 2px; align-items: flex-end; height: 1.6cqw; opacity: 0; transition: opacity .3s; }
+  .song.playing .eq { opacity: 1; }
+  .eq i { width: 3px; background: var(--purple); height: 30%; border-radius: 1px; }
+  .song.playing .eq i { animation: eq .9s ease-in-out infinite; }
+  .eq i:nth-child(2) { animation-delay: -.3s !important; }
+  .eq i:nth-child(3) { animation-delay: -.6s !important; }
+  @keyframes eq { 0%,100% { height: 25%; } 50% { height: 100%; } }
+
+  .heading { position: absolute; left: 0; right: 0; top: 10.5%; text-align: center; pointer-events: none; }
+  .heading h1 { margin: 0; font-family: "Lavonia", cursive; font-weight: normal; font-size: 6.9cqw; line-height: 1.1; }
+  .heading p { margin: .6cqw 0 0; font-family: var(--narrow); font-size: 2.4cqw; letter-spacing: .02em; }
+
+  .maya   { left: 34.8%; top: 37%;   width: 30.4%; }
+  .maya .label { left: 72%; top: 6%; }
+
+  .notebook { left: 15.5%; top: 52%; width: 13%; }
+  .notebook img { transform: rotate(-4deg); }
+  .notebook:hover img { transform: rotate(-9deg) scale(1.06); }
+  .notebook .label { left: 95%; top: 8%; }
+
+  .camera { left: 71.5%; top: 63%;  width: 24.7%; } /* right edge lines up with the song cover */
+  .camera img { transform: rotate(8.5deg); }
+  .camera:hover img { transform: rotate(4deg) scale(1.06); }
+  .camera .label { left: 8%; top: -14%; }
+
+  /* ---------- the "about me" mac window ---------- */
+  .overlay {
+    position: fixed; inset: 0; z-index: 10; display: grid; place-items: center;
+    padding: 16px; background: rgba(255, 214, 236, .45); backdrop-filter: blur(3px);
+    opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .25s, visibility .25s;
+  }
+  .overlay.open { opacity: 1; visibility: visible; pointer-events: auto; }
+  /* The collage fills the whole screen. Positions come from the Canva mockup
+     (1440 x 810), widened to x -200..1660 and y -105..825 (1860 x 930) so
+     pictures can sit a little outside it. Picture sizes use one scale
+     (--u = 1 mockup px) so they keep their shape on any screen. */
+  .about-stage {
+    position: relative; container-type: size;
+    width: min(calc(100vw - 32px), 2200px); height: min(calc(100dvh - 32px), 1100px);
+  }
+  .window {
+    /* Maya's layout: x 246, y 69, 944 x 671 in mockup px (see WIN_DEFAULT in the script) */
+    position: absolute; left: 23.98%; top: 18.71%; width: 50.75%; height: 72.15%; z-index: 1;
+    display: flex; flex-direction: column;
+    background: #fff; border: 3px solid var(--pink); border-radius: 12px;
+    box-shadow: 0 24px 60px rgba(242, 107, 181, .35), 0 2px 0 rgba(0,0,0,.04);
+    transform: translateY(14px) scale(.96); transition: transform .3s cubic-bezier(.34,1.56,.64,1);
+  }
+  .overlay.open .window { transform: none; }
+  /* in ?edit mode the window can be moved by its title bar and resized by its corner */
+  .grip { display: none; }
+  .editing .titlebar { cursor: move; touch-action: none; }
+  .editing .grip {
+    display: block; position: absolute; right: -10px; bottom: -10px; width: 22px; height: 22px; z-index: 3;
+    background: var(--pink); border: 3px solid #fff; border-radius: 50%; cursor: nwse-resize; touch-action: none;
+    box-shadow: 0 0 0 2px var(--pink);
+  }
+
+  /* collage pictures around the window — drag them to move */
+  .pic {
+    position: absolute; z-index: 2; height: auto; display: block;
+    user-select: none; -webkit-user-drag: none;
+  }
+  .editing .pic { cursor: grab; touch-action: none; }
+  .editing .pic.dragging { cursor: grabbing; }
+  .gallery { display: contents; } /* on big screens the pictures sit freely around the window */
+  .mobile-close { display: none; }
+  /* hand-drawn arrow from "Maya" to the camcorder photo */
+  .arrow { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1000; pointer-events: none; overflow: visible; }
+  .arrow path { fill: none; stroke: var(--pink); stroke-linecap: round; stroke-linejoin: round; }
+  .arrow-handle {
+    position: absolute; z-index: 1001; width: 16px; height: 16px; margin: -8px 0 0 -8px;
+    background: var(--pink); border: 3px solid #fff; border-radius: 50%; box-shadow: 0 0 0 2px var(--pink);
+    cursor: move; touch-action: none;
+  }
+  .edit-bar {
+    position: fixed; z-index: 20; right: 16px; bottom: 16px;
+    display: flex; gap: 8px; font-family: var(--narrow); font-size: 15px;
+  }
+  .edit-bar button {
+    font: inherit; padding: 8px 14px; cursor: pointer; color: var(--ink);
+    background: var(--pink-soft); border: 2px solid var(--pink); border-radius: 999px;
+  }
+  .titlebar {
+    position: relative; display: flex; align-items: center; gap: 8px; padding: 10px 14px;
+    background: var(--pink-soft); border-bottom: 2px solid var(--pink); border-radius: 9px 9px 0 0;
+  }
+  .dot { width: 13px; height: 13px; border-radius: 50%; border: 0; padding: 0; }
+  .dot.red { background: #ff5f57; cursor: pointer; }
+  .dot.yellow { background: #febc2e; }
+  .dot.green { background: #28c840; }
+  .titlebar span { position: absolute; left: 0; right: 0; text-align: center; pointer-events: none;
+    font-family: var(--narrow); font-size: 15px; }
+  .content { overflow-y: auto; padding: 40px 30px 30px; font-family: var(--narrow); font-size: 18px; line-height: 1.55; }
+  .content h2 { margin: 0 0 12px; font-family: "Lavonia", cursive; font-weight: normal; font-size: 40px; line-height: 1.1; }
+  .content p { margin: 0 0 14px; }
+  .sign { font-family: "Lavonia", cursive; font-size: 28px; line-height: 1.2; margin-top: 18px !important; }
+  .sign .xo { font-family: var(--narrow); font-size: 18px; }
+  .mail {
+    display: inline-flex; align-items: center; gap: 8px; margin-top: 4px; padding: 8px 14px;
+    font-family: var(--narrow); font-size: 17px; color: var(--ink); text-decoration: none;
+    background: var(--pink-soft); border: 2px solid var(--pink); border-radius: 999px;
+    transition: transform .2s;
+  }
+  .mail:hover { transform: rotate(-2deg) scale(1.03); }
+
+  /* ---------- phones: stack everything ---------- */
+  @media (max-width: 760px), (orientation: portrait) and (max-width: 1100px) {
+    body { display: block; padding-block: 16px 0; }
+    .bandeau { --bandeau-h: 40px; font-size: 16px; margin-top: 28px; }
+    .stage { width: 100%; max-width: 640px; margin: 0 auto; aspect-ratio: auto; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 18px 6%; }
+    .item, .heading { position: relative; left: auto; top: auto; right: auto; }
+    .heading { order: 2; width: 100%; }
+    .heading h1 { font-size: 46px; }
+    .heading p { font-size: 18px; margin-top: 6px; }
+    .logo { order: 1; width: 44%; }
+    .song { order: 1; width: 24%; margin-left: auto; }
+    .eq { left: -18px; height: 16px; }
+    .maya { order: 3; width: 88%; }
+    .notebook { order: 4; width: 30%; }
+    .camera { order: 4; width: 58%; }
+    .label { position: static; display: block; margin-top: 6px; text-align: center; opacity: 1; transform: none; font-size: 14px; }
+  }
+  /* tablets and phones: the window on top, then the pictures as a scrolling gallery */
+  @media (max-width: 900px) {
+    .overlay { display: block; overflow-y: auto; padding-block: 16px 32px; }
+    .about-stage {
+      container-type: normal; width: min(620px, 100%); height: auto; margin: 0 auto;
+      display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 10px;
+    }
+    .window {
+      position: relative; left: auto !important; top: auto !important; width: 100% !important; height: auto !important;
+      flex: 0 0 100%; margin-bottom: 6px;
+    }
+    .content { overflow: visible; padding: 28px 22px 26px; }
+    .gallery { display: block; width: 100%; columns: 2; column-gap: 10px; }
+    .pic { position: static !important; width: 100% !important; margin-bottom: 10px; break-inside: avoid; cursor: default; touch-action: auto; }
+    .arrow, .arrow-handle, .grip { display: none !important; }
+    .overlay.open ~ .mobile-close {
+      display: grid; place-items: center; position: fixed; z-index: 30; top: 12px; right: 12px;
+      width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--pink); background: var(--pink-soft);
+      font: 22px/1 var(--narrow); color: var(--ink); cursor: pointer;
+    }
+  }
+  @media (max-width: 420px) {
+    .content h2 { font-size: 34px; }
+    .content { font-size: 17px; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+
+
+<main class="stage">
+  <a class="item logo" href="mailto:maya.is.musing@gmail.com" aria-label="Contact me by email: maya.is.musing@gmail.com">
+    <img src="assets/logo.png" alt="maya musing">
+    <span class="label">contact me</span>
+  </a>
+
+  <button class="item song" id="song" type="button" aria-label="Play Boys by Hippo Campus">
+    <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
+    <img src="assets/boys-cover.jpg" alt="Boys by Hippo Campus, cover art">
+    <span class="play" aria-hidden="true"><span>
+      <svg class="tri" viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z"/></svg>
+      <svg class="pause" viewBox="0 0 24 24"><path d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z"/></svg>
+    </span></span>
+  </button>
+
+  <div class="heading">
+    <h1>Hi, I’m Maya !</h1>
+    <p>Look around to know more about me &lt;3</p>
+  </div>
+
+  <button class="item maya" id="openAbout" type="button" aria-haspopup="dialog" aria-label="About me">
+    <img src="assets/maya.png" alt="Maya crouching in front of a laptop on a pink chair">
+    <span class="label">about me</span>
+  </button>
+
+  <a class="item notebook" href="https://mayamusing.substack.com/" target="_blank" rel="noopener" aria-label="Read my Substack">
+    <img src="assets/notebook.png" alt="Pink notebook covered in cat stickers">
+    <span class="label">substack</span>
+  </a>
+
+  <a class="item camera" href="https://www.youtube.com/@mayamusing/videos" target="_blank" rel="noopener" aria-label="Watch my YouTube channel">
+    <img src="assets/camera.png" alt="Silver camcorder with flower and cat stickers">
+    <span class="label">youtube</span>
+  </a>
+</main>
+
+<!-- rolling banner: change the words in data-text, the stars and repeats are added by the script -->
+<div class="bandeau" data-text="musing about pop culture & the internet" role="marquee" aria-label="musing about pop culture & the internet">
+  <div class="bandeau-track" aria-hidden="true"></div>
+</div>
+
+<div class="overlay" id="about" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+ <div class="about-stage" id="aboutStage">
+  <div class="window">
+    <div class="titlebar">
+      <button class="dot red" id="closeAbout" type="button" aria-label="Close"></button>
+      <i class="dot yellow"></i><i class="dot green"></i>
+      <span>about_me.txt</span>
+    </div>
+    <div class="content">
+      <h2 id="aboutTitle">Hi, I’m <span id="nameMaya">Maya</span>!</h2>
+      <p>You might know me as Maya Musing on Substack and YouTube, where I write and talk about pop culture, the internet, and what they say about us. I’m usually less interested in whether something is good than in why everyone suddenly has an opinion on it.</p>
+      <p>My taste is all over the place. I can read <em>Pride and Prejudice</em> and <em>The Foxhole Court</em> in the same week and take both very seriously. I’ll watch a Wong Kar-wai film and follow it with a <em>Scream Queens</em> rewatch. My playlists jump from K-pop to J-pop to the most random song with no real sense of beat. Should I also mention that I’m into animes and mangas?</p>
+      <p>I have two master’s, one in digital marketing and one in English studies. The first taught me how attention works online, the second how stories work, and most of what I write sits somewhere between the two.</p>
+      <p>I’m fluent in French and English, and I try to draw on both with more sources, more perspectives and more ideas.</p>
+      <p>If you want to talk about a film, a series or a collaboration, my email is below. Recommendations are always welcome!</p>
+      <p class="sign"><span class="xo">XO,</span><br>Maya</p>
+      <a class="mail" href="mailto:maya.is.musing@gmail.com">✉ maya.is.musing@gmail.com</a>
+    </div>
+    <span class="grip" title="drag to resize" aria-hidden="true"></span>
+  </div>
+ </div>
+</div>
+
+<audio id="audio" src="assets/boys.mp3" preload="metadata" loop></audio>
+
+<script>
+  // rolling banner: "★ text ★" repeated enough to cover wide screens, twice, so the loop is seamless
+  (function () {
+    const band = document.querySelector(".bandeau");
+    const track = band.querySelector(".bandeau-track");
+    const half = Array.from({ length: 10 }, () => `<span>★ ${band.dataset.text} ★</span>`).join("");
+    track.innerHTML = half + half;
+  })();
+  // about-me window
+  const about = document.getElementById("about");
+  const openBtn = document.getElementById("openAbout");
+  const closeBtn = document.getElementById("closeAbout");
+  function openAbout() { about.classList.add("open"); closeBtn.focus(); }
+  function closeAbout() { about.classList.remove("open"); openBtn.focus(); }
+  openBtn.addEventListener("click", openAbout);
+  closeBtn.addEventListener("click", closeAbout);
+  const aboutStage = document.getElementById("aboutStage");
+  // click on the empty pink background closes it (only if the press also started there, so a drag from a picture doesn't)
+  const isBg = t => t === about || t === aboutStage;
+  let pressedBg = false;
+  about.addEventListener("pointerdown", e => { pressedBg = isBg(e.target); });
+  about.addEventListener("click", e => { if (pressedBg && isBg(e.target)) closeAbout(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && about.classList.contains("open")) closeAbout(); });
+
+  // collage around the about-me window.
+  // x, y, w are in pixels of the Canva mockup (1440 x 810; the window sits at 350, 171).
+  // Positions are the ones Maya arranged herself by dragging.
+  const FRAME = { x: -200, y: -105, w: 1860, h: 930 };
+  const isSmall = () => window.matchMedia("(max-width: 900px)").matches;
+  const PICS = [
+    { id: "stand-by-me",     src: "stand-by-me.png",     x: 1209, y: 426,  w: 163, alt: "Stand by Me" },
+    { id: "maya-camera",     src: "maya-camera.png",     x: -8, y: -55, w: 264, alt: "Maya holding her camcorder" },
+    { id: "levi",            src: "levi.jpg",            x: -132, y: 388, w: 173, alt: "Levi from Attack on Titan" },
+    { id: "film",            src: "film.png",            x: 1404, y: 514, w: 250, alt: "French film still: To you, only what's written is true. It's a gulf between us." },
+    { id: "jacob",           src: "jacob.png",           x: 1077, y: -98,  w: 208, alt: "Jacob from Twilight: Bella! Where the hell have you been, loca?" },
+    { id: "pride-prejudice", src: "pride-prejudice.png", x: 1224, y: 611, w: 210, alt: "Pride and Prejudice" },
+    { id: "foxhole-chat",    src: "foxhole-chat.png",    x: 1201, y: 131, w: 187, alt: "The Foxhole Court group chat: they're shipping us, to where" },
+    { id: "girls",           src: "girls.png",           x: 6, y: 237, w: 232, alt: "K-pop girls posing in a classroom" },
+    { id: "keanu",           src: "keanu.jpg",           x: 72, y: 454, w: 130, alt: "Keanu Reeves" },
+    { id: "elise",           src: "elise.gif",           x: 1339, y: 280, w: 220, alt: "Girl leaning back upside down and winking" },
+    { id: "kudos",           src: "kudos.gif",           x: -196, y: 136, w: 240, alt: "AO3 kudos and comments meme" },
+    { id: "avatar",          src: "avatar.png",          x: -150, y: 614, w: 269, alt: "Avatar: He's very attractive" },
+    { id: "hinata",          src: "hinata.png",          x: 1328, y: -23,  w: 300, alt: "Hinata from Haikyu: Do you need a reason to not want to lose?" },
+  ];
+  // pictures can only be moved in ?edit mode; visitors always see the saved layout
+  const EDIT = new URLSearchParams(location.search).has("edit");
+  let saved = {};
+  if (EDIT) try { saved = JSON.parse(localStorage.getItem("mm-collage") || "{}"); } catch (e) {}
+  let topZ = 10;
+  const pct = (v, total) => (v / total * 100) + "%";
+  const gallery = document.createElement("div");
+  gallery.className = "gallery";
+  aboutStage.appendChild(gallery);
+  // phones: a close button that stays on screen while scrolling the gallery
+  const mobileClose = document.createElement("button");
+  mobileClose.className = "mobile-close";
+  mobileClose.type = "button";
+  mobileClose.setAttribute("aria-label", "Close");
+  mobileClose.textContent = "×";
+  mobileClose.addEventListener("click", closeAbout);
+  document.body.appendChild(mobileClose); // outside the blurred overlay so it stays fixed on screen
+  PICS.forEach(p => {
+    const img = document.createElement("img");
+    const pos = saved[p.id] || p;
+    img.className = "pic";
+    img.src = "assets/about/" + p.src;
+    img.alt = p.alt;
+    img.draggable = false;
+    img.dataset.id = p.id;
+    img.style.left = pct(pos.x - FRAME.x, FRAME.w);
+    img.style.top = pct(pos.y - FRAME.y, FRAME.h);
+    // one scale for every picture: 1 mockup px = the smaller of width/1860 and height/930
+    img.style.width = `calc(${p.w} * min(100cqw / ${FRAME.w}, 100cqh / ${FRAME.h}))`;
+    gallery.appendChild(img);
+    if (EDIT) makeDraggable(img);
+  });
+
+  function makeDraggable(img) {
+    let startX, startY, startLeft, startTop;
+    img.addEventListener("pointerdown", e => {
+      if (isSmall()) return; // phones: pictures are a gallery, scrolling stays normal
+      e.preventDefault();
+      img.setPointerCapture(e.pointerId);
+      img.classList.add("dragging");
+      img.style.zIndex = ++topZ;
+      startX = e.clientX; startY = e.clientY;
+      startLeft = img.offsetLeft; startTop = img.offsetTop;
+    });
+    img.addEventListener("pointermove", e => {
+      if (!img.classList.contains("dragging")) return;
+      const s = aboutStage.getBoundingClientRect();
+      img.style.left = pct(startLeft + e.clientX - startX, s.width);
+      img.style.top = pct(startTop + e.clientY - startY, s.height);
+    });
+    const stop = () => {
+      if (!img.classList.contains("dragging")) return;
+      img.classList.remove("dragging");
+      const s = aboutStage.getBoundingClientRect();
+      saved[img.dataset.id] = {
+        x: Math.round(img.offsetLeft / s.width * FRAME.w + FRAME.x),
+        y: Math.round(img.offsetTop / s.height * FRAME.h + FRAME.y),
+      };
+      try { localStorage.setItem("mm-collage", JSON.stringify(saved)); } catch (e) {}
+    };
+    img.addEventListener("pointerup", stop);
+    img.addEventListener("pointercancel", stop);
+  }
+
+  // simple curved arrow from "Maya" in the title to the camcorder photo.
+  // It follows both, so it stays right when the photo or window is moved.
+  const svgNS = "http://www.w3.org/2000/svg";
+  const arrow = document.createElementNS(svgNS, "svg");
+  arrow.setAttribute("class", "arrow");
+  arrow.setAttribute("aria-hidden", "true");
+  const arrowLine = document.createElementNS(svgNS, "path");
+  const arrowHead = document.createElementNS(svgNS, "path");
+  arrowLine.setAttribute("stroke-width", "3.5");
+  arrowHead.setAttribute("stroke-width", "3.5");
+  arrow.append(arrowLine, arrowHead);
+  aboutStage.appendChild(arrow);
+  const nameEl = document.getElementById("nameMaya");
+  const selfie = aboutStage.querySelector('[data-id="maya-camera"]');
+  const content = document.querySelector(".content");
+  // how far each end is nudged from its default spot, in mockup px (set in ?edit mode)
+  let arrowOff = { s: { dx: -17, dy: 2 }, e: { dx: -29, dy: 8 } };
+  let arrowEnds = null, handles = null;
+
+  function drawArrow() {
+    const st = aboutStage.getBoundingClientRect();
+    const n = nameEl.getBoundingClientRect();
+    const p = selfie.getBoundingClientRect();
+    const c = content.getBoundingClientRect();
+    // hide it while "Maya" is scrolled out of the window
+    arrow.style.opacity = (n.top < c.top || n.bottom > c.bottom) ? 0 : 1;
+    const k = Math.min(st.width / FRAME.w, st.height / FRAME.h); // mockup px -> screen px (same scale as the pictures)
+    const S = { x: n.left - st.left + n.width * 0.3 + arrowOff.s.dx * k, y: n.top - st.top + n.height * 0.12 + arrowOff.s.dy * k };
+    const E = { x: p.right - st.left + 10 + arrowOff.e.dx * k, y: p.top - st.top + p.height * 0.72 + arrowOff.e.dy * k };
+    arrowEnds = { S, E };
+    if (handles) {
+      handles.s.style.left = S.x + "px"; handles.s.style.top = S.y + "px";
+      handles.e.style.left = E.x + "px"; handles.e.style.top = E.y + "px";
+    }
+    // one simple curve: straight up from "Maya", then bending over to the photo
+    const C = { x: S.x, y: E.y };
+    arrowLine.setAttribute("d", `M${S.x.toFixed(1)},${S.y.toFixed(1)} Q${C.x.toFixed(1)},${C.y.toFixed(1)} ${E.x.toFixed(1)},${E.y.toFixed(1)}`);
+    // arrowhead: two short strokes along the curve's final direction
+    const a = Math.atan2(E.y - C.y, E.x - C.x) || Math.PI, h = 16;
+    const wing = s => `${(E.x - h * Math.cos(a + s)).toFixed(1)},${(E.y - h * Math.sin(a + s)).toFixed(1)}`;
+    arrowHead.setAttribute("d", `M${wing(.5)} L${E.x.toFixed(1)},${E.y.toFixed(1)} L${wing(-.5)}`);
+  }
+  (function follow() {
+    if (about.classList.contains("open")) drawArrow();
+    requestAnimationFrame(follow);
+  })();
+
+  // ?edit mode only: open the site with ?edit at the end of the address to
+  // move/resize the text window and get buttons that copy the arrangement
+  // (to send to Claude) or reset it. Visitors never see any of this.
+  const win = document.querySelector(".window");
+  const WIN_DEFAULT = { x: 246, y: 69, w: 944, h: 671 }; // mockup pixels, same as the CSS
+  let winBox = null;
+  if (new URLSearchParams(location.search).has("edit")) {
+    document.body.classList.add("editing");
+    try { winBox = JSON.parse(localStorage.getItem("mm-window") || "null"); } catch (e) {}
+    const applyWin = b => {
+      win.style.left = pct(b.x - FRAME.x, FRAME.w);
+      win.style.top = pct(b.y - FRAME.y, FRAME.h);
+      win.style.width = pct(b.w, FRAME.w);
+      win.style.height = pct(b.h, FRAME.h);
+    };
+    if (winBox && winBox.x !== undefined) applyWin(winBox); else winBox = { ...WIN_DEFAULT };
+
+    // drag with `mode` = "move" (title bar) or "resize" (corner grip)
+    const startDrag = (handle, mode) => handle.addEventListener("pointerdown", e => {
+      if (e.target.closest("#closeAbout")) return;
+      e.preventDefault();
+      handle.setPointerCapture(e.pointerId);
+      const s = aboutStage.getBoundingClientRect();
+      const kx = FRAME.w / s.width, ky = FRAME.h / s.height; // screen px -> mockup px
+      const start = { ...winBox }, sx = e.clientX, sy = e.clientY;
+      const move = ev => {
+        const dx = (ev.clientX - sx) * kx, dy = (ev.clientY - sy) * ky;
+        if (mode === "move") { winBox.x = Math.round(start.x + dx); winBox.y = Math.round(start.y + dy); }
+        else { winBox.w = Math.round(Math.max(360, start.w + dx)); winBox.h = Math.round(Math.max(260, start.h + dy)); }
+        applyWin(winBox);
+      };
+      const up = () => {
+        handle.removeEventListener("pointermove", move);
+        handle.removeEventListener("pointerup", up);
+        try { localStorage.setItem("mm-window", JSON.stringify(winBox)); } catch (e) {}
+      };
+      handle.addEventListener("pointermove", move);
+      handle.addEventListener("pointerup", up);
+    });
+    startDrag(win.querySelector(".titlebar"), "move");
+    startDrag(win.querySelector(".grip"), "resize");
+
+    // arrow: drag the two pink dots to move its start and its tip
+    try { arrowOff = JSON.parse(localStorage.getItem("mm-arrow") || "null") || arrowOff; } catch (e) {}
+    handles = {};
+    ["s", "e"].forEach(end => {
+      const h = document.createElement("span");
+      h.className = "arrow-handle";
+      h.title = end === "s" ? "drag to move the arrow's start" : "drag to move the arrow's tip";
+      aboutStage.appendChild(h);
+      handles[end] = h;
+      h.addEventListener("pointerdown", e => {
+        e.preventDefault();
+        h.setPointerCapture(e.pointerId);
+        const r = aboutStage.getBoundingClientRect();
+        const k = 1 / Math.min(r.width / FRAME.w, r.height / FRAME.h);
+        const start = { ...arrowOff[end] }, sx = e.clientX, sy = e.clientY;
+        const move = ev => { arrowOff[end] = { dx: Math.round(start.dx + (ev.clientX - sx) * k), dy: Math.round(start.dy + (ev.clientY - sy) * k) }; };
+        const up = () => {
+          h.removeEventListener("pointermove", move);
+          h.removeEventListener("pointerup", up);
+          try { localStorage.setItem("mm-arrow", JSON.stringify(arrowOff)); } catch (e) {}
+        };
+        h.addEventListener("pointermove", move);
+        h.addEventListener("pointerup", up);
+      });
+    });
+
+    const bar = document.createElement("div");
+    bar.className = "edit-bar";
+    bar.innerHTML = '<button type="button" id="copyLayout">copy positions</button><button type="button" id="resetLayout">reset</button>';
+    about.appendChild(bar);
+    document.getElementById("copyLayout").addEventListener("click", async e => {
+      const out = { window: winBox, arrow: arrowOff, pics: PICS.map(p => ({ id: p.id, ...(saved[p.id] || { x: p.x, y: p.y }) })) };
+      try { await navigator.clipboard.writeText(JSON.stringify(out)); e.target.textContent = "copied!"; }
+      catch (err) { e.target.textContent = "couldn't copy"; }
+      setTimeout(() => e.target.textContent = "copy positions", 1500);
+    });
+    document.getElementById("resetLayout").addEventListener("click", () => {
+      try { ["mm-collage", "mm-window", "mm-arrow"].forEach(key => localStorage.removeItem(key)); } catch (e) {}
+      location.reload();
+    });
+  }
+
+  // song
+  const audio = document.getElementById("audio");
+  const song = document.getElementById("song");
+  song.addEventListener("click", () => {
+    if (audio.paused) audio.play().catch(err => console.warn("Song could not play:", err));
+    else audio.pause();
+  });
+  audio.addEventListener("play", () => { song.classList.add("playing"); song.setAttribute("aria-label", "Pause Boys by Hippo Campus"); });
+  audio.addEventListener("pause", () => { song.classList.remove("playing"); song.setAttribute("aria-label", "Play Boys by Hippo Campus"); });
+</script>
+</body>
+</html>
