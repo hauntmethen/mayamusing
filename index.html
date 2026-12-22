@@ -64,8 +64,20 @@
   .logo .label { left: 100%; top: 40%; }
 
   .song   { left: 88.4%; top: 6.1%;  width: 8.4%; }
-  .song img { border-radius: 2px; }
-  .song:hover img, .song:focus-visible img { transform: none; }
+  .song { cursor: default; }
+  .song .cover { position: relative; display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
+  .song .cover:focus-visible, .skip button:focus-visible { outline: 2px dashed var(--purple); outline-offset: 4px; }
+  .song img { border-radius: 2px; aspect-ratio: 1; object-fit: cover; }
+  .skip { position: absolute; top: 100%; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; font-family: var(--narrow); }
+  .skip button { flex: none; min-width: 28px; min-height: 32px; padding: 0; border: 0; background: none; color: var(--ink); font: 26px/1 var(--narrow); cursor: pointer; }
+  .skip button:hover { color: var(--pink); }
+  .skip span { min-width: 0; font-size: 14px; line-height: 1.15; text-align: center; overflow-wrap: break-word; }
+  .song:hover img, .song .cover:focus-visible img { transform: none; }
+  .spotify { position: fixed; right: 16px; bottom: 60px; z-index: 5; width: min(320px, calc(100vw - 32px)); height: 80px; }
+  .spotify[hidden] { display: block; visibility: hidden; pointer-events: none; }
+  .spotify iframe { display: block; border: 0; border-radius: 12px; }
+  .spotify-close { position: absolute; top: -30px; right: 0; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: rgba(255,255,255,.9); color: var(--ink); font: 22px/1 var(--narrow); cursor: pointer; }
+  .spotify-close:hover { color: var(--pink); }
   /* play / pause button that appears over the cover on hover */
   .play {
     position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none;
@@ -79,7 +91,7 @@
   .play .pause { display: none; }
   .song.playing .play .tri { display: none; }
   .song.playing .play .pause { display: block; }
-  .song:hover .play, .song:focus-visible .play { opacity: 1; }
+  .song .cover:hover .play, .song .cover:focus-visible .play { opacity: 1; }
   .eq { position: absolute; left: -2.2cqw; bottom: 4px; display: flex; gap: 2px; align-items: flex-end; height: 1.6cqw; opacity: 0; transition: opacity .3s; }
   .song.playing .eq { opacity: 1; }
   .eq i { width: 3px; background: var(--purple); height: 30%; border-radius: 1px; }
@@ -194,7 +206,8 @@
     .heading h1 { font-size: 46px; }
     .heading p { font-size: 18px; margin-top: 6px; }
     .logo { order: 1; width: 44%; }
-    .song { order: 1; width: 24%; margin-left: auto; }
+    .song { order: 1; width: 24%; margin-left: auto; margin-bottom: 34px; }
+    .skip span { display: none; }
     .eq { left: -18px; height: 16px; }
     .maya { order: 3; width: 88%; }
     .notebook { order: 4; width: 30%; }
@@ -238,14 +251,21 @@
     <span class="label">contact me</span>
   </a>
 
-  <button class="item song" id="song" type="button" aria-label="Play Boys by Hippo Campus">
-    <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
-    <img src="assets/boys-cover.webp" alt="Boys by Hippo Campus, cover art">
-    <span class="play" aria-hidden="true"><span>
-      <svg class="tri" viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z"/></svg>
-      <svg class="pause" viewBox="0 0 24 24"><path d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z"/></svg>
-    </span></span>
-  </button>
+  <div class="item song" id="songBox">
+    <button class="cover" id="song" type="button" aria-label="Play Boys by Hippo Campus">
+      <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
+      <img id="songCover" src="assets/boys-cover.webp" alt="Boys by Hippo Campus, cover art">
+      <span class="play" aria-hidden="true"><span>
+        <svg class="tri" viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z"/></svg>
+        <svg class="pause" viewBox="0 0 24 24"><path d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z"/></svg>
+      </span></span>
+    </button>
+    <div class="skip">
+      <button type="button" id="prevSong" aria-label="Previous song">‹</button>
+      <span id="songTitle"></span>
+      <button type="button" id="nextSong" aria-label="Next song">›</button>
+    </div>
+  </div>
 
   <div class="heading">
     <h1>Hi, I’m Maya !</h1>
@@ -297,7 +317,10 @@
  </div>
 </div>
 
-<audio id="audio" src="assets/boys.mp3" preload="none" loop></audio>
+<div class="spotify" id="spotify" role="region" aria-label="Spotify player" hidden>
+  <button type="button" class="spotify-close" id="spotifyClose" aria-label="Close the Spotify player">×</button>
+  <div id="spotifyFrame"></div>
+</div>
 
 <script>
   // rolling banner: "★ text ★" repeated enough to cover wide screens, twice, so the loop is seamless
@@ -544,15 +567,87 @@
     });
   }
 
-  // song
-  const audio = document.getElementById("audio");
+  // songs: the order here is the order they play in
+  const SONGS = [
+    { title: "Boys", artist: "Hippo Campus", spotify: "4nAmlRetwMEZr2TsXuHcpD", cover: "assets/boys-cover.webp" },
+    { title: "Tell Me", artist: "Wonder Girls", spotify: "3tJ8hMF7uJZKKL0ZU4FUDx", cover: "assets/song-tell-me.webp" },
+    { title: "Chiki-Po", artist: "天野りんね", spotify: "7rXR4SHJCxmF7DSB1zPVwB", cover: "assets/song-chiki-po.webp" },
+    { title: "Sis Puella Magica!", artist: "Yuki Kajiura", spotify: "0HDh5QaLfCwi2xyvkei917", cover: "assets/song-sis-puella-magica.webp" },
+    { title: "Misery Business", artist: "Paramore", spotify: "3l9CW99AHtExIRV4hW2N5m", cover: "assets/song-misery-business.webp" },
+    { title: "Had El Khatem", artist: "Labess", spotify: "7HnxRQnCwTxlCrnf018e8i", cover: "assets/song-had-el-khatem.webp" },
+    { title: "Akher Ayam El Saifeye", artist: "Fairuz", spotify: "0sAUacVQZzAc5oK3i7BLP5", cover: "assets/song-akher-ayam-el-saifeye.webp" },
+    { title: "SaWaDiKa", artist: "LISA", spotify: "1VWiDyYTrqQhhmnWANWkFa", cover: "assets/song-sawadika.webp" },
+    { title: "Ditto", artist: "NewJeans", spotify: "3r8RuvgbX9s7ammBn07D3W", cover: "assets/song-ditto.webp" },
+    { title: "Diet Mountain Dew", artist: "Lana Del Rey", spotify: "48SdtsEKujibZPrd6UMfAr", cover: "assets/song-diet-mountain-dew.webp" },
+  ];
   const song = document.getElementById("song");
-  song.addEventListener("click", () => {
-    if (audio.paused) audio.play().catch(err => console.warn("Song could not play:", err));
-    else audio.pause();
-  });
-  audio.addEventListener("play", () => { song.classList.add("playing"); song.setAttribute("aria-label", "Pause Boys by Hippo Campus"); });
-  audio.addEventListener("pause", () => { song.classList.remove("playing"); song.setAttribute("aria-label", "Play Boys by Hippo Campus"); });
+  const songBox = document.getElementById("songBox");
+  const player = document.getElementById("spotify");
+  let current = 0, playing = false, wanted = false, started = false, controller = null, loading = false;
+  const uri = () => "spotify:track:" + SONGS[current].spotify;
+  const songName = () => SONGS[current].title + (SONGS[current].artist ? " by " + SONGS[current].artist : "");
+  function setPlaying(on) {
+    playing = on;
+    songBox.classList.toggle("playing", on);
+    song.setAttribute("aria-label", (on ? "Pause " : "Play ") + songName());
+  }
+  // Spotify's own player is only fetched when someone goes near the cover, so it doesn't slow the page down
+  function loadSpotify() {
+    if (loading) return;
+    loading = true;
+    window.onSpotifyIframeApiReady = api => {
+      loadedUri = uri();
+      api.createController(document.getElementById("spotifyFrame"), { uri: uri(), width: "100%", height: 80 }, c => {
+        c.addListener("ready", () => {
+          if (controller) return;
+          controller = c;
+          if (wanted) startSong();
+        });
+        c.addListener("playback_update", e => {
+          const d = e.data;
+          if (!d.isPaused && !d.isBuffering && d.position > 0) started = true;
+          const ended = started && d.duration > 0 && d.position >= d.duration - 50;
+          if (ended) { started = false; showSong(current + 1, true); return; }
+          setPlaying(!d.isPaused);
+        });
+      });
+    };
+    const js = document.createElement("script");
+    js.src = "https://open.spotify.com/embed/iframe-api/v1";
+    js.onerror = () => { loading = false; js.remove(); };
+    document.body.appendChild(js);
+  }
+  let loadedUri = uri();
+  function startSong() {
+    wanted = true;
+    player.hidden = false;
+    if (!controller) { loadSpotify(); return; } // it starts as soon as the player is ready
+    if (loadedUri !== uri()) { loadedUri = uri(); started = false; controller.loadUri(loadedUri); controller.play(); }
+    else if (started) controller.resume();
+    else controller.play();
+  }
+  function stopSong() { wanted = false; if (controller) controller.pause(); setPlaying(false); }
+  function showSong(i, play) {
+    current = (i + SONGS.length) % SONGS.length;
+    const cover = document.getElementById("songCover");
+    cover.src = SONGS[current].cover;
+    cover.alt = songName() + ", cover art";
+    document.getElementById("songTitle").textContent = SONGS[current].title;
+    setPlaying(playing);
+    if (play) startSong();
+  }
+  function skip(step) {
+    const keepPlaying = playing;
+    showSong(current + step, keepPlaying);
+    // paused, but the Spotify player is open: keep it on the same song as the cover
+    if (!keepPlaying && controller && !player.hidden) { loadedUri = uri(); started = false; controller.loadUri(loadedUri); }
+  }
+  ["pointerenter", "focus", "touchstart"].forEach(ev => song.addEventListener(ev, loadSpotify, { passive: true }));
+  song.addEventListener("click", () => { if (playing) stopSong(); else startSong(); });
+  document.getElementById("prevSong").addEventListener("click", () => skip(-1));
+  document.getElementById("nextSong").addEventListener("click", () => skip(1));
+  document.getElementById("spotifyClose").addEventListener("click", () => { stopSong(); player.hidden = true; });
+  showSong(0, false);
 </script>
 </body>
 </html>
