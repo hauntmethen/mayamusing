@@ -171,21 +171,27 @@
   /* small laptops: shrink the Spotify player a little more so its buttons don't overlap */
   @media (max-width: 1250px) { .spotify { zoom: .62; } }
   @media (max-width: 950px) { .spotify { zoom: .5; } }
-  /* ---------- phones: same arrangement as the web page, just smaller, with the player at the end ---------- */
+  /* ---------- phones: title, pictures, rolling banner, then the logo and the player side by side ---------- */
   @media (max-width: 760px), (orientation: portrait) and (max-width: 1100px) {
-    body { display: flex; flex-direction: column; align-items: stretch; min-height: 100svh; padding-inline: 12px; }
-    .bandeau { --bandeau-h: 40px; flex: none; font-size: 15px; margin: 20px -12px 0; }
-    .stage { width: 100%; max-width: 600px; margin: auto; aspect-ratio: auto; padding-top: min(116vw, 696px); }
-    .logo { left: 1%; top: 4cqw; width: 27%; }
-    .heading { top: 33cqw; }
+    body {
+      --w: min(100vw - 24px, 600px);      /* width of the page content */
+      --scene: calc(var(--w) * 1.3);      /* height of the title + pictures */
+      --row: calc(var(--scene) + 66px);   /* where the logo and the player start, just after the banner */
+      display: block; position: relative; padding-inline: 12px;
+    }
+    .bandeau { --bandeau-h: 40px; position: absolute; left: 0; right: 0; top: var(--scene); margin: 0; font-size: 15px; }
+    .stage { width: 100%; max-width: 600px; margin: 0 auto; aspect-ratio: auto; height: calc(var(--row) + var(--w) * .16 + 48px); }
+    .heading { top: 6cqw; }
     .heading h1 { font-size: 11.5cqw; }
     .heading p { font-size: 4.5cqw; margin-top: 1cqw; }
-    .maya { left: 23.5%; top: 63cqw; width: 46%; }
-    .notebook { left: 2%; top: 73cqw; width: 18.5%; }
-    .camera { left: 68.5%; top: 85cqw; width: 30.5%; }
-    .song { position: relative; left: auto; top: auto; width: 250px; margin: 0 auto; }
-    .spotify { zoom: .85; }
-    .skip button { min-width: 44px; min-height: 40px; }
+    .maya { left: 23%; top: 35cqw; width: 54%; }
+    .notebook { left: 4%; top: 81cqw; width: 21%; }
+    .camera { left: 62%; top: 94cqw; width: 35%; }
+    .logo { left: 1%; top: var(--row); width: 27%; }
+    .song { left: auto; right: 1%; top: var(--row); width: 50%; }
+    .spotify { zoom: .62; }
+    .skip button { min-width: 44px; min-height: 36px; }
+    .skip { gap: 4px; }
     /* no hover on phones, so the little labels are always there, under each picture */
     .label, .logo .label, .maya .label, .notebook .label, .camera .label {
       left: 50%; top: 100%; margin-top: 4px; font-size: max(13px, 2.6cqw); opacity: 1; transform: translateX(-50%);
@@ -194,6 +200,9 @@
     .notebook .label { margin-top: 6px; }
     .camera .label { margin-top: 12px; }
   }
+  @media (max-width: 345px) { .spotify { zoom: .54; } }
+  @media (orientation: portrait) and (min-width: 560px) and (max-width: 1100px) { .song { width: 44%; } .spotify { zoom: .9; } }
+  .me { display: none; } /* on a computer the photo is next to the window, with the arrow */
   /* tablets and phones: the window on top, then the pictures as a scrolling gallery */
   @media (max-width: 900px) {
     .overlay { display: block; overflow-y: auto; padding-block: 16px 32px; }
@@ -206,6 +215,8 @@
       flex: 0 0 100%; margin-bottom: 6px;
     }
     .content { overflow: visible; padding: 28px 22px 26px; }
+    .me { display: block; width: min(100%, 300px); height: auto; margin: 4px auto 18px; border-radius: 6px; }
+    .pic.is-me { display: none; } /* already shown under the title */
     .gallery { display: block; width: 100%; columns: 2; column-gap: 10px; }
     .pic { position: static !important; width: 100% !important; margin-bottom: 10px; break-inside: avoid; cursor: default; touch-action: auto; }
     .arrow, .arrow-handle, .grip { display: none !important; }
@@ -276,6 +287,7 @@
     </div>
     <div class="content">
       <h2 id="aboutTitle">Hi, I’m <span id="nameMaya">Maya</span>!</h2>
+      <img class="me" data-src="assets/about/maya-camera.webp" width="352" height="302" alt="Maya holding her camcorder">
       <p>You might know me as Maya Musing on Substack and YouTube, where I write and talk about pop culture, the internet, and what they say about us. I’m usually less interested in whether something is good or not and more on the discourse around it.</p>
       <p>My taste is all over the place. In my top 5 books I have <em>Pride and Prejudice</em> and <em>The Foxhole Court</em> one after the other. I’ll enjoy a Wong Kar-wai or a Rohmer film and put them at the same level of enjoyment as <em>Mean Girls</em> or <em>Legally Blonde</em>. Being elitist with content is no fun.</p>
       <p>I have zero taste in music, my playlists jump from K-pop to J-pop to the most random song with no real sense of beat. Should I also mention that I’m into animes and mangas? Amongst my favorite ones you have <em>Attack on Titan</em> and <em>Ouran Highschool Host Club</em>.</p>
@@ -308,7 +320,7 @@
   openBtn.addEventListener("click", openAbout);
   // the About pictures wait until the home page is ready (or About is opened), so the home page shows up faster
   function loadCollage() {
-    document.querySelectorAll(".pic[data-src]").forEach(img => { img.src = img.dataset.src; img.removeAttribute("data-src"); });
+    document.querySelectorAll(".pic[data-src], .me[data-src]").forEach(img => { img.src = img.dataset.src; img.removeAttribute("data-src"); });
   }
   openBtn.addEventListener("click", loadCollage);
   if (document.readyState === "complete") setTimeout(loadCollage); else window.addEventListener("load", loadCollage);
@@ -361,7 +373,7 @@
   PICS.forEach(p => {
     const img = document.createElement("img");
     const pos = saved[p.id] || p;
-    img.className = "pic";
+    img.className = p.id === "maya-camera" ? "pic is-me" : "pic";
     img.dataset.src = "assets/about/" + p.src; // loaded a bit later, see loadCollage
     img.alt = p.alt;
     img.draggable = false;
