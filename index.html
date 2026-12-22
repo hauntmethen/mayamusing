@@ -6,7 +6,7 @@
 <title>Maya Musing</title>
 <meta name="description" content="Maya Musing writes and talks about pop culture, the internet, and what they say about us.">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/star-32.png">
-<link rel="icon" type="image/png" sizes="512x512" href="assets/star-512.png">
+<link rel="icon" type="image/png" sizes="180x180" href="assets/star-180.png">
 <link rel="apple-touch-icon" href="assets/star-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -182,9 +182,7 @@
     display: inline-flex; align-items: center; gap: 8px; margin-top: 4px; padding: 8px 14px;
     font-family: var(--narrow); font-size: 17px; color: var(--ink); text-decoration: none;
     background: var(--pink-soft); border: 2px solid var(--pink); border-radius: 999px;
-    transition: transform .2s;
   }
-  .mail:hover { transform: rotate(-2deg) scale(1.03); }
 
   /* ---------- phones: stack everything ---------- */
   @media (max-width: 760px), (orientation: portrait) and (max-width: 1100px) {
@@ -236,13 +234,13 @@
 
 <main class="stage">
   <a class="item logo" href="mailto:maya.is.musing@gmail.com" aria-label="Contact me by email: maya.is.musing@gmail.com">
-    <img src="assets/logo.png" alt="maya musing">
+    <img src="assets/logo.webp" alt="maya musing">
     <span class="label">contact me</span>
   </a>
 
   <button class="item song" id="song" type="button" aria-label="Play Boys by Hippo Campus">
     <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
-    <img src="assets/boys-cover.jpg" alt="Boys by Hippo Campus, cover art">
+    <img src="assets/boys-cover.webp" alt="Boys by Hippo Campus, cover art">
     <span class="play" aria-hidden="true"><span>
       <svg class="tri" viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z"/></svg>
       <svg class="pause" viewBox="0 0 24 24"><path d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z"/></svg>
@@ -255,17 +253,17 @@
   </div>
 
   <button class="item maya" id="openAbout" type="button" aria-haspopup="dialog" aria-label="About me">
-    <img src="assets/maya.png" alt="Maya crouching in front of a laptop on a pink chair">
+    <img src="assets/maya.webp" alt="Maya crouching in front of a laptop on a pink chair">
     <span class="label">about me</span>
   </button>
 
   <a class="item notebook" href="https://mayamusing.substack.com/" target="_blank" rel="noopener" aria-label="Read my Substack">
-    <img src="assets/notebook.png" alt="Pink notebook covered in cat stickers">
+    <img src="assets/notebook.webp" alt="Pink notebook covered in cat stickers">
     <span class="label">substack</span>
   </a>
 
   <a class="item camera" href="https://www.youtube.com/@mayamusing/videos" target="_blank" rel="noopener" aria-label="Watch my YouTube channel">
-    <img src="assets/camera.png" alt="Silver camcorder with flower and cat stickers">
+    <img src="assets/camera.webp" alt="Silver camcorder with flower and cat stickers">
     <span class="label">youtube</span>
   </a>
 </main>
@@ -285,10 +283,11 @@
     </div>
     <div class="content">
       <h2 id="aboutTitle">Hi, I’m <span id="nameMaya">Maya</span>!</h2>
-      <p>You might know me as Maya Musing on Substack and YouTube, where I write and talk about pop culture, the internet, and what they say about us. I’m usually less interested in whether something is good than in why everyone suddenly has an opinion on it.</p>
-      <p>My taste is all over the place. I can read <em>Pride and Prejudice</em> and <em>The Foxhole Court</em> in the same week and take both very seriously. I’ll watch a Wong Kar-wai film and follow it with a <em>Scream Queens</em> rewatch. My playlists jump from K-pop to J-pop to the most random song with no real sense of beat. Should I also mention that I’m into animes and mangas?</p>
-      <p>I have two master’s, one in digital marketing and one in English studies. The first taught me how attention works online, the second how stories work, and most of what I write sits somewhere between the two.</p>
-      <p>I’m fluent in French and English, and I try to draw on both with more sources, more perspectives and more ideas.</p>
+      <p>You might know me as Maya Musing on Substack and YouTube, where I write and talk about pop culture, the internet, and what they say about us. I’m usually less interested in whether something is good or not and more on the discourse around it.</p>
+      <p>My taste is all over the place. In my top 5 books I can have <em>Pride and Prejudice</em> and <em>The Foxhole Court</em>. I’ll enjoy a Wong Kar-wai or a Rohmer film and put them at the same level as <em>Mean Girls</em> or <em>Legally Blonde</em>. Being elitist with content is no fun.</p>
+      <p>I have zero taste in music, my playlists jump from K-pop to J-pop to the most random song with no real sense of beat. Should I also mention that I’m into animes and mangas? Amongst my favorite ones you have <em>Attack on Titan</em> and <em>Ouran Highschool Host Club</em>.</p>
+      <p>I have two master’s, one in digital marketing and one in English studies. The first taught me how attention works online and advertising, the second how stories are constructed and media analysis, I try to use both in my writing.</p>
+      <p>I’m fluent in French and English, and I draw on both to get more sources, more perspectives and more ideas.</p>
       <p>If you want to talk about a film, a series or a collaboration, my email is below. Recommendations are always welcome!</p>
       <p class="sign"><span class="xo">XO,</span><br>Maya</p>
       <a class="mail" href="mailto:maya.is.musing@gmail.com">✉ maya.is.musing@gmail.com</a>
@@ -298,7 +297,7 @@
  </div>
 </div>
 
-<audio id="audio" src="assets/boys.mp3" preload="metadata" loop></audio>
+<audio id="audio" src="assets/boys.mp3" preload="none" loop></audio>
 
 <script>
   // rolling banner: "★ text ★" repeated enough to cover wide screens, twice, so the loop is seamless
@@ -315,6 +314,12 @@
   function openAbout() { about.classList.add("open"); closeBtn.focus(); }
   function closeAbout() { about.classList.remove("open"); openBtn.focus(); }
   openBtn.addEventListener("click", openAbout);
+  // the About pictures wait until the home page is ready (or About is opened), so the home page shows up faster
+  function loadCollage() {
+    document.querySelectorAll(".pic[data-src]").forEach(img => { img.src = img.dataset.src; img.removeAttribute("data-src"); });
+  }
+  openBtn.addEventListener("click", loadCollage);
+  if (document.readyState === "complete") setTimeout(loadCollage); else window.addEventListener("load", loadCollage);
   closeBtn.addEventListener("click", closeAbout);
   const aboutStage = document.getElementById("aboutStage");
   // click on the empty pink background closes it (only if the press also started there, so a drag from a picture doesn't)
@@ -330,19 +335,19 @@
   const FRAME = { x: -200, y: -105, w: 1860, h: 930 };
   const isSmall = () => window.matchMedia("(max-width: 900px)").matches;
   const PICS = [
-    { id: "stand-by-me",     src: "stand-by-me.png",     x: 1209, y: 426,  w: 163, alt: "Stand by Me" },
-    { id: "maya-camera",     src: "maya-camera.png",     x: -8, y: -55, w: 264, alt: "Maya holding her camcorder" },
-    { id: "levi",            src: "levi.jpg",            x: -132, y: 388, w: 173, alt: "Levi from Attack on Titan" },
-    { id: "film",            src: "film.png",            x: 1404, y: 514, w: 250, alt: "French film still: To you, only what's written is true. It's a gulf between us." },
-    { id: "jacob",           src: "jacob.png",           x: 1077, y: -98,  w: 208, alt: "Jacob from Twilight: Bella! Where the hell have you been, loca?" },
-    { id: "pride-prejudice", src: "pride-prejudice.png", x: 1224, y: 611, w: 210, alt: "Pride and Prejudice" },
-    { id: "foxhole-chat",    src: "foxhole-chat.png",    x: 1201, y: 131, w: 187, alt: "The Foxhole Court group chat: they're shipping us, to where" },
-    { id: "girls",           src: "girls.png",           x: 6, y: 237, w: 232, alt: "K-pop girls posing in a classroom" },
-    { id: "keanu",           src: "keanu.jpg",           x: 72, y: 454, w: 130, alt: "Keanu Reeves" },
-    { id: "elise",           src: "elise.gif",           x: 1339, y: 280, w: 220, alt: "Girl leaning back upside down and winking" },
-    { id: "kudos",           src: "kudos.gif",           x: -196, y: 136, w: 240, alt: "AO3 kudos and comments meme" },
-    { id: "avatar",          src: "avatar.png",          x: -150, y: 614, w: 269, alt: "Avatar: He's very attractive" },
-    { id: "hinata",          src: "hinata.png",          x: 1328, y: -23,  w: 300, alt: "Hinata from Haikyu: Do you need a reason to not want to lose?" },
+    { id: "stand-by-me",     src: "stand-by-me.webp",     x: 1209, y: 426,  w: 163, alt: "Stand by Me" },
+    { id: "maya-camera",     src: "maya-camera.webp",     x: -8, y: -55, w: 264, alt: "Maya holding her camcorder" },
+    { id: "levi",            src: "levi.webp",            x: -132, y: 388, w: 173, alt: "Levi from Attack on Titan" },
+    { id: "film",            src: "film.webp",            x: 1404, y: 514, w: 250, alt: "French film still: To you, only what's written is true. It's a gulf between us." },
+    { id: "jacob",           src: "jacob.webp",           x: 1077, y: -98,  w: 208, alt: "Jacob from Twilight: Bella! Where the hell have you been, loca?" },
+    { id: "pride-prejudice", src: "pride-prejudice.webp", x: 1224, y: 611, w: 210, alt: "Pride and Prejudice" },
+    { id: "foxhole-chat",    src: "foxhole-chat.webp",    x: 1201, y: 131, w: 187, alt: "The Foxhole Court group chat: they're shipping us, to where" },
+    { id: "girls",           src: "girls.webp",           x: 6, y: 237, w: 232, alt: "K-pop girls posing in a classroom" },
+    { id: "keanu",           src: "keanu.webp",           x: 72, y: 454, w: 130, alt: "Keanu Reeves" },
+    { id: "elise",           src: "elise.webp",           x: 1339, y: 280, w: 220, alt: "Girl leaning back upside down and winking" },
+    { id: "kudos",           src: "kudos.webp",           x: -196, y: 136, w: 240, alt: "AO3 kudos and comments meme" },
+    { id: "avatar",          src: "avatar.webp",          x: -150, y: 614, w: 269, alt: "Avatar: He's very attractive" },
+    { id: "hinata",          src: "hinata.webp",          x: 1328, y: -23,  w: 300, alt: "Hinata from Haikyu: Do you need a reason to not want to lose?" },
   ];
   // pictures can only be moved in ?edit mode; visitors always see the saved layout
   const EDIT = new URLSearchParams(location.search).has("edit");
@@ -365,7 +370,7 @@
     const img = document.createElement("img");
     const pos = saved[p.id] || p;
     img.className = "pic";
-    img.src = "assets/about/" + p.src;
+    img.dataset.src = "assets/about/" + p.src; // loaded a bit later, see loadCollage
     img.alt = p.alt;
     img.draggable = false;
     img.dataset.id = p.id;
